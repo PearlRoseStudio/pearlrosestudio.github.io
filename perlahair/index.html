@@ -934,7 +934,7 @@ SUM.ING = [
  ["BIOTIN","vitamin"],
  ["TOCOPHEROL|TOCOPHERYL ACETATE","antioxidant vitamin"],
  ["DIAMINOPYRIMIDINE OXIDE|AMINEXIL","active_scalp",{tr:"Diaminopyrimidine Oxide (Aminexil). Dökülmeye yönelik ürünlerde yaygın kullanılan bir saç derisi etkeni.",en:"Diaminopyrimidine oxide (Aminexil). A scalp ingredient common in hair-loss care."}],
-["CAFFEINE","active_scalp",{tr:"Kafein. Dökülme bakım ürünlerinde saç derisi için kullanılır.",en:"Caffeine. Used for the scalp in hair-loss care products."}],
+["CAFFEINE","active_scalp",{tr:"Kafein. Dökülme bakım ürünlerinde saç derisi için kullanılır; umut verici ama insan kanıtı sınırlı.",en:"Caffeine. Used for the scalp in hair-loss care products."}],
  ["ARGININE","amino"],["SERINE","amino"],["GLYCINE","amino"],["ALANINE","amino"],["PROLINE","amino"],["THREONINE","amino"],
  ["CYSTEINE|CYSTINE","amino"],["GLUTAMIC ACID","amino"],["LYSINE HCL|LYSINE","amino"],["HISTIDINE","amino"],
  ["SILK AMINO ACIDS","amino","","a"],
@@ -1719,7 +1719,9 @@ SUM.score = function (product, profile, lang) {
       var wI = w;
       if (iss === "loss" || iss === "thinning") wI = list.map(function (it, i) {
         var lim = it.has("active_scalp") || it.has("peptide") || /BIOTIN/.test(String(it.canon || ""));
-        return lim ? w[i] * ((type === "scalp" || leave) ? 0.5 : 0.25) : w[i];
+        /* 13 Aralık 2026 (Incigul, bilimsel denetim md. 8–9): kafein ve adıyla yazılmış peptitler ayrıca yarıya (insan kanıtı düşük kaliteli) */
+        var half2 = it.canon === "CAFFEINE" || it.has("peptide") ? 0.5 : 1;
+        return lim ? w[i] * ((type === "scalp" || leave) ? 0.5 : 0.25) * half2 : w[i];
       });
       var s = tagSum(list, wI, tb);
       var fit = Math.min(1, s.raw / CAL.issueTarget);
@@ -2794,7 +2796,8 @@ const DICT=[
  ["Piroctone Olamine","derietken","Kepek karşıtı etken. Durulanan ürünlerde en fazla %1 kullanılabilir.",[]],
  ["Climbazole","derietken","Kepek karşıtı etken; aynı zamanda koruyucu olarak izinlidir.",[]],
  ["Menthol","derietken","Ferahlık hissi verir; hassas saç derisinde batma yapabilir.",[]],
- ["Caffeine","derietken","Kafein; dökülme karşıtı ürünlerde kullanılır, şampuanda etkisi sınırlıdır.",[]],
+ ["Caffeine","derietken","Kafein. Dökülmeye yönelik ürünlerde saç derisi için kullanılır. Laboratuvarda kıl kökünü uyardığı görüldü ve şampuandan birkaç dakikada kıl köküne ulaşabildiği ölçüldü. İnsanlarda yapılan çalışmalar ise az ve küçük; çoğu erkek tipi dökülmede, plasebo grubu olmadan ve üretici desteğiyle yapıldı, kanıt kalitesi düşük. Umut verici ama kanıtlanmış bir tedavi değil; bu yüzden dökülme puanına yarım katkı yapar. Etikette oranı çoğu zaman yazmaz. Dökülme ani ya da yoğunsa dermatoloğa danış.",["Kafein","Koffein"]],
+ ["Peptitler (adıyla yazılmış)","derietken","Biotinoyl Tripeptide-1, Acetyl Tetrapeptide-3, Myristoyl Pentapeptide-17 gibi adıyla yazılmış peptitler dökülme ve kirpik/saç yoğunluğu ürünlerinde kullanılır. Etkilerine dair veriler çoğunlukla üreticilerden gelir; bağımsız insan çalışması yok denecek kadar az. Bu yüzden dökülme puanına yarım katkı yapar. Hidrolize proteinlerden (keratin, buğday) farklıdır.",["Biotinoyl Tripeptide-1","Acetyl Tetrapeptide-3","Myristoyl Pentapeptide-17","Copper Tripeptide-1","Peptide"]],
  ["Niacinamide","derietken","B3 vitamini; saç derisini destekler (kanıtı sınırlı).",[]],
  ["Diaminopyrimidine Oxide","derietken","Dökülmeye yönelik ürünlerde yaygın kullanılan saç derisi etkeni (Aminexil). Kozmetik ürünlerdeki etkisine dair araştırmalar sınırlı.",["Aminexil"]],
  ["Urtica Dioica Extract","ozut","Isırgan özü. Dökülmeye yönelik ürünlerde yaygın kullanılan bir bitki; etkisine dair araştırmalar sınırlı.",["Urtica Dioica Leaf Extract","Isırgan","Nettle"]],
@@ -4478,7 +4481,7 @@ const CONCERNS={
   kepek:{t:"Kepek",pos:[["piroctone olamine",3,"kepek karşıtı etken"],["climbazole",3,"kepek karşıtı etken"],["selenium disulfide",3,"kepek karşıtı etken"],["salicylic acid",1.5,"pulların dökülmesine yardım eder"],["melaleuca alternifolia",1,"çay ağacı yağı"],["zinc pca",0.5,"yağ dengesine yardım (kanıtı sınırlı)"]],
     neg:[["methylisothiazolinone",-1,"hassas saç derisini tahriş edebilir"]],lookFor:["Piroctone Olamine","Climbazole","Salicylic Acid","Selenium Disulfide"],
     med:"Kepek uzun sürüyor, kızarıklık ya da yaygın pullanma varsa bir dermatoloğa danış. Ketokonazol içeren şampuanlar Türkiye'de ilaç sayılır; uygulama bunları önermez, eczacına sorabilirsin."},
-  dokulme:{t:"Dökülme",pos:[["diaminopyrimidine oxide",2.5,"dökülme karşıtı ürünlerde kullanılan etken"],["caffeine",1.5,"dökülme karşıtı ürünlerde kullanılır"],["niacinamide",1,"saç derisini destekler (kanıtı sınırlı)"],["rosmarinus officinalis",1,"biberiye"],["arginine",0.5,"amino asit"],["panthenol",0.5,"nemlendirici"],["biotin",0.3,"durulanan üründe etkisi sınırlı"]],
+  dokulme:{t:"Dökülme",pos:[["diaminopyrimidine oxide",2.5,"dökülme karşıtı ürünlerde kullanılan etken"],["caffeine",0.75,"dökülme karşıtı ürünlerde kullanılır (kanıtı sınırlı)"],["niacinamide",1,"saç derisini destekler (kanıtı sınırlı)"],["rosmarinus officinalis",1,"biberiye"],["arginine",0.5,"amino asit"],["panthenol",0.5,"nemlendirici"],["biotin",0.3,"durulanan üründe etkisi sınırlı"]],
     neg:[],lookFor:["Diaminopyrimidine Oxide (Aminexil)","Caffeine","Niacinamide"],
     med:"Şampuanlar dökülmeyi durdurmaz; en fazla saç derisini destekler. Ani ya da yoğun dökülmede mutlaka dermatoloğa danış."},
   yaglanma:{t:"Yağlanma",pos:[["salicylic acid",1.5,"saç derisini arındırır"],["zinc pca",1.5,"yağ dengesine yardım (kanıtı sınırlı)"],["melaleuca alternifolia",1,"çay ağacı yağı"],["menthol",0.5,"ferahlık"],["kaolin",1,"kil"]],
