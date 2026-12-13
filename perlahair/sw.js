@@ -6,7 +6,7 @@
    - görseller (sabit ad): bakılan ürün görselleri. Hiç bakılmamış görsel internetsizken yer tutucuyla gösterilir.
    Güncelleme: yeni sürüm kendiliğinden devreye girmez; sayfa "Yeni sürüm hazır · Yenile" bandı gösterir,
    dokununca {type:"skip-waiting"} gelir. İlk kurulumda (önceki sürüm yokken) hemen devreye girer. */
-const V = 6;                                   // her yayında artır
+const V = 7;                                   // her yayında artır
 const CORE = "perlahair-core-v" + V;
 const OCR = "perlahair-ocr-5";
 const IMG = "perlahair-img-v1";

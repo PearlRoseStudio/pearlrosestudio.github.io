@@ -2828,8 +2828,15 @@ function dictFind(name){
 const LS_KEY="sacimauygunmu.v1";
 function lsLoad(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s.split("Vegan ürün"+" tercih ediyorum").join("Hayvansal içerik istemiyorum")):null}catch(e){return null}} /* 10 Aralık: eski tercih adı taşınır */
 let lsReady=false; /* telefondaki kayıt okunmadan yazma yapılmaz (açılışta boş durumun kaydı ezmemesi için) */
-function lsSave(){if(!lsReady) return; try{localStorage.setItem(LS_KEY,JSON.stringify({profile:state.profile,history:state.history,usage:state.usage||null,gatePreview:!!state.gatePreview,premium:!!state.premium,shelf:allShelf(),cart:cartList(),tosAccepted:state.tosAccepted||"",
-  ucode:state.ucode||"",bonus:state.bonus||0,approved:state.approved||0,premiumUntil:state.premiumUntil||0,rwUsed:state.rwUsed||[],myLists:state.myLists||{},admin:state.admin,rwIssued:state.rwIssued||{}}))}catch(e){}}
+/* 13 Aralık 2026: depo dolarsa sessizce kaybolmasın — önce en eski taramalar kısaltılır (150→100→50→20), profil/raf/sepet asla silinmez */
+function lsSave(){if(!lsReady) return; const data=()=>JSON.stringify({profile:state.profile,history:state.history,usage:state.usage||null,gatePreview:!!state.gatePreview,premium:!!state.premium,shelf:allShelf(),cart:cartList(),tosAccepted:state.tosAccepted||"",
+  ucode:state.ucode||"",bonus:state.bonus||0,approved:state.approved||0,premiumUntil:state.premiumUntil||0,rwUsed:state.rwUsed||[],myLists:state.myLists||{},admin:state.admin,rwIssued:state.rwIssued||{}});
+  for(const cap of [0,100,50,20]){
+    if(cap){ if(state.history.length<=cap) continue; state.history=state.history.slice(0,cap); }
+    try{ localStorage.setItem(LS_KEY,data()); if(cap) toast("Telefonda yer azaldı; yer açmak için en eski taramalar silindi."); return }catch(e){}
+  }
+  toast("Telefonda yer kalmadı, son değişiklik kaydedilemedi. Eski taramaları silebilirsin.");
+}
 let refs=null; const chains={};
 /* Ayarlar: tüm verilerimi sil (KVKK / GDPR silme hakkı; Google Play ve App Store da bekliyor) — 5 Aralık 2026 */
 function renderWipe(ask){
